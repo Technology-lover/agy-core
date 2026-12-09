@@ -4,6 +4,8 @@
 
 Run `npm test` for deterministic native and MCP coverage. These tests launch real stdio processes using the official SDK client and use disposable repositories. For the historical retrieval and evaluation harness, use the commands and fixtures in the [paired benchmark guide](docs/BENCHMARKS.md) and [v0.9 evaluation procedure](docs/V0.9-EVALUATION.md).
 
+The harness verifies the SHA-256 digest of the checked-in v0.5.1 plugin fixture before extraction. Its five bundle components match the original checkpoint files. The fixture uses normalized archive metadata and contains no runtime data or local configuration.
+
 ```sh
 node benchmarks/unified.mjs preflight
 node benchmarks/unified.mjs measure

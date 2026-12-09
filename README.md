@@ -4,7 +4,7 @@ AGY-Core packages the v0.9 Antigravity plugin and a local MCP preview for collab
 
 ## Team quick start
 
-Clone this private repository and check out `v0.10.0-mcp.preview.1`. Run `npm ci --ignore-scripts` and `npm test` on non-root Linux with procfs, Git, Python 3.11+ and Node.js 22.13+. Set up one local client using the [installation and configuration guide](mcp/INSTALL.md). Start with the default read-only tools. Project state writes require explicit opt-in.
+Clone this private repository and check out `v0.10.0-mcp.preview.2`. Run `npm ci --ignore-scripts` and `npm test` on non-root Linux with procfs, Git, Python 3.11+ and Node.js 22.13+. Set up one local client using the [installation and configuration guide](mcp/INSTALL.md). Start with the default read-only tools. Project state writes require explicit opt-in.
 
 [Tool reference](mcp/TOOLS.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Benchmarks](BENCHMARKS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 

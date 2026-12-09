@@ -10,7 +10,7 @@ import { withState } from '../scripts/state.mjs';
 import { runTask } from '../scripts/task.mjs';
 import * as schema from './schemas.mjs';
 
-export const version = '0.10.0-mcp.preview.1';
+export const version = '0.10.0-mcp.preview.2';
 const maxInput = 16000;
 const maxOutput = 32000;
 const modern = '2026-07-28';

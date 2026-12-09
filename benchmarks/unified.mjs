@@ -9,8 +9,8 @@ import { fixtures, initialCases } from './evaluation-fixtures.mjs';
 import { evaluateBehavior, probeIsolation, snapshotCandidate } from './evaluation-sandbox.mjs';
 
 const checkout = fileURLToPath(new URL('../', import.meta.url));
-const archive = join(checkout, '.checkpoints', 'agy-core-v0.5.1.tar.gz');
-const baseHash = 'f3288ff5c659101ed9b09dea90f43423cc6414938540174d8854c72793664c65';
+const archive = join(checkout, 'benchmarks', 'fixtures', 'agy-core-v0.5.1-plugin.tar.gz');
+const baseHash = 'c87928c9bd4c942131c024b7b8e5f0b1c8b2e2b9a0b97bdc19c5a2b621b67ef3';
 const bundles = ['plugin.json', 'rules', 'skills', 'agents', 'scripts'];
 const coreArms = ['stock', 'v051', 'v09', 'claude', 'codex'];
 

@@ -1,6 +1,6 @@
 {
   "name": "agy-core",
-  "version": "0.10.0-mcp.preview.1",
+  "version": "0.10.0-mcp.preview.2",
   "private": true,
   "engines": {
     "node": ">=22"

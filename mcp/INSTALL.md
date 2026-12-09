@@ -7,7 +7,7 @@ Use a trusted private clone on non-root Linux with procfs, Git, Node.js 22.13+ a
 ```sh
 git clone https://github.com/kartheek088/agy-core.git
 cd agy-core
-git checkout v0.10.0-mcp.preview.1
+git checkout v0.10.0-mcp.preview.2
 npm ci --ignore-scripts
 npm test
 ```

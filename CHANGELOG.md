@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0-mcp.preview.2
+
+- Packaged the reviewed v0.5.1 plugin bundle as a checksum-pinned benchmark fixture so the existing regression runs from a clean clone.
+
 ## 0.10.0-mcp.preview.1
 
 - Added an optional local MCP preview over stdio using the official SDK.
