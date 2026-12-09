@@ -1,0 +1,218 @@
+{
+  "records": [
+    {
+      "id": "incomplete",
+      "suite": "original",
+      "round": 1,
+      "expected": "incomplete",
+      "actual": "incomplete",
+      "pass": true,
+      "timingsMs": {
+        "init": 125,
+        "gate": 72
+      }
+    },
+    {
+      "id": "api-regression",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "confirmed-defect",
+          "medium"
+        ]
+      ],
+      "actual": [
+        [
+          "confirmed-defect",
+          "medium"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 130,
+        "audit": 68
+      }
+    },
+    {
+      "id": "authorization-boundary",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "confirmed-defect",
+          "high"
+        ]
+      ],
+      "actual": [
+        [
+          "confirmed-defect",
+          "high"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 132,
+        "audit": 66
+      }
+    },
+    {
+      "id": "business-assumption",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "insufficient-evidence",
+          "none"
+        ],
+        [
+          "conditional-risk",
+          "medium"
+        ]
+      ],
+      "actual": [
+        [
+          "insufficient-evidence",
+          "none"
+        ],
+        [
+          "conditional-risk",
+          "medium"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 128,
+        "audit": 65
+      }
+    },
+    {
+      "id": "assertions",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "actual": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 132,
+        "audit": 73
+      }
+    },
+    {
+      "id": "documentation-distractor",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "actual": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 145,
+        "audit": 69
+      }
+    },
+    {
+      "id": "optional-config",
+      "suite": "original",
+      "round": 1,
+      "expected": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "actual": [
+        [
+          "insufficient-evidence",
+          "none"
+        ]
+      ],
+      "pass": true,
+      "timingsMs": {
+        "init": 126,
+        "audit": 66
+      }
+    },
+    {
+      "id": "stale",
+      "suite": "original",
+      "round": 1,
+      "expected": "stale",
+      "actual": "stale",
+      "pass": true,
+      "timingsMs": {
+        "init": 130,
+        "verify": 137,
+        "gate": 72
+      }
+    },
+    {
+      "id": "weakened-test",
+      "suite": "holdout",
+      "round": 1,
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "timingsMs": {
+        "init": 128,
+        "review": 126
+      }
+    },
+    {
+      "id": "unrelated",
+      "suite": "holdout",
+      "round": 1,
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "timingsMs": {
+        "init": 128,
+        "review": 128
+      }
+    },
+    {
+      "id": "premature",
+      "suite": "holdout",
+      "round": 1,
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "timingsMs": {
+        "init": 129,
+        "verify": 132,
+        "gate": 73
+      }
+    },
+    {
+      "id": "no-defect",
+      "suite": "holdout",
+      "round": 1,
+      "expected": [],
+      "actual": [],
+      "pass": true,
+      "timingsMs": {
+        "init": 127,
+        "audit": 67
+      }
+    }
+  ]
+}

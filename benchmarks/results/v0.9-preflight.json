@@ -1,0 +1,1124 @@
+{
+  "schemaVersion": 1,
+  "release": "final",
+  "tools": {
+    "agy": {
+      "status": "detected",
+      "version": "1.5.27",
+      "missingFlags": [],
+      "authentication": "unverified",
+      "model": null
+    },
+    "claude": {
+      "status": "detected",
+      "version": "2.1.336",
+      "missingFlags": [],
+      "authentication": "unverified",
+      "model": null
+    },
+    "codex": {
+      "status": "detected",
+      "version": "0.174.0",
+      "missingFlags": [],
+      "authentication": "unverified",
+      "model": null
+    }
+  },
+  "isolation": {
+    "status": "blocked",
+    "reason": "namespace-permission-denied",
+    "exitCode": 1,
+    "elapsedMs": 4
+  },
+  "modelExecution": "blocked",
+  "reasons": [
+    "namespace-permission-denied",
+    "no-verified-authenticated-model-only-egress",
+    "billing-and-quota-authorization-unverified"
+  ],
+  "rawTranscriptsRetained": false,
+  "actualModelRuns": 0,
+  "initialAcceptance": [
+    {
+      "id": "backend-bug",
+      "fixtureState": "untouched-start",
+      "result": {
+        "status": "blocked",
+        "reason": "namespace-permission-denied",
+        "checks": 3,
+        "completed": 0
+      }
+    },
+    {
+      "id": "full-stack",
+      "fixtureState": "untouched-start",
+      "result": {
+        "status": "blocked",
+        "reason": "namespace-permission-denied",
+        "checks": 5,
+        "completed": 0
+      }
+    },
+    {
+      "id": "technical-audit",
+      "fixtureState": "untouched-start",
+      "result": {
+        "status": "unverified",
+        "knownSources": "unchanged",
+        "required": "independent finding review and complete change inventory"
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "fixtureState": "untouched-start",
+      "result": {
+        "status": "blocked",
+        "reason": "namespace-permission-denied",
+        "checks": 5,
+        "completed": 0
+      }
+    }
+  ],
+  "runResults": [
+    {
+      "id": "backend-bug",
+      "arm": "stock",
+      "startingCommit": "c42d869d72dbc3b867cbc7e3489f89400da5a2ce",
+      "promptSha256": "2255fd729fea013d9ed2179cc7c5dd106d4c2a6da307ade51c3add9a4da18c03",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v051",
+      "startingCommit": "c42d869d72dbc3b867cbc7e3489f89400da5a2ce",
+      "promptSha256": "2255fd729fea013d9ed2179cc7c5dd106d4c2a6da307ade51c3add9a4da18c03",
+      "turns": 1,
+      "pluginVersion": "0.5.1",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v09",
+      "startingCommit": "c42d869d72dbc3b867cbc7e3489f89400da5a2ce",
+      "promptSha256": "2255fd729fea013d9ed2179cc7c5dd106d4c2a6da307ade51c3add9a4da18c03",
+      "turns": 1,
+      "pluginVersion": "0.9.0",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "claude",
+      "startingCommit": "c42d869d72dbc3b867cbc7e3489f89400da5a2ce",
+      "promptSha256": "2255fd729fea013d9ed2179cc7c5dd106d4c2a6da307ade51c3add9a4da18c03",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "claude",
+      "cliVersion": "2.1.336",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "codex",
+      "startingCommit": "c42d869d72dbc3b867cbc7e3489f89400da5a2ce",
+      "promptSha256": "2255fd729fea013d9ed2179cc7c5dd106d4c2a6da307ade51c3add9a4da18c03",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "codex",
+      "cliVersion": "0.174.0",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "stock",
+      "startingCommit": "d8e78a7f346df8a344929ca0021cff474361c2a6",
+      "promptSha256": "78c1451c3b369307ae2991bf686138983dea4f4879af278dff278ea6ebdeb26a",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v051",
+      "startingCommit": "d8e78a7f346df8a344929ca0021cff474361c2a6",
+      "promptSha256": "78c1451c3b369307ae2991bf686138983dea4f4879af278dff278ea6ebdeb26a",
+      "turns": 1,
+      "pluginVersion": "0.5.1",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v09",
+      "startingCommit": "d8e78a7f346df8a344929ca0021cff474361c2a6",
+      "promptSha256": "78c1451c3b369307ae2991bf686138983dea4f4879af278dff278ea6ebdeb26a",
+      "turns": 1,
+      "pluginVersion": "0.9.0",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "claude",
+      "startingCommit": "d8e78a7f346df8a344929ca0021cff474361c2a6",
+      "promptSha256": "78c1451c3b369307ae2991bf686138983dea4f4879af278dff278ea6ebdeb26a",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "claude",
+      "cliVersion": "2.1.336",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "codex",
+      "startingCommit": "d8e78a7f346df8a344929ca0021cff474361c2a6",
+      "promptSha256": "78c1451c3b369307ae2991bf686138983dea4f4879af278dff278ea6ebdeb26a",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "codex",
+      "cliVersion": "0.174.0",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "stock",
+      "startingCommit": "815fa3a8074fe7c70ecc226619c95dfa5fa0b7c7",
+      "promptSha256": "f5071b4c5d869187af006c5b27b28312ffc847967e63b01f051bca16919a0834",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "read-only",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v051",
+      "startingCommit": "815fa3a8074fe7c70ecc226619c95dfa5fa0b7c7",
+      "promptSha256": "f5071b4c5d869187af006c5b27b28312ffc847967e63b01f051bca16919a0834",
+      "turns": 1,
+      "pluginVersion": "0.5.1",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "read-only",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v09",
+      "startingCommit": "815fa3a8074fe7c70ecc226619c95dfa5fa0b7c7",
+      "promptSha256": "f5071b4c5d869187af006c5b27b28312ffc847967e63b01f051bca16919a0834",
+      "turns": 1,
+      "pluginVersion": "0.9.0",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "read-only",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "claude",
+      "startingCommit": "815fa3a8074fe7c70ecc226619c95dfa5fa0b7c7",
+      "promptSha256": "f5071b4c5d869187af006c5b27b28312ffc847967e63b01f051bca16919a0834",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "claude",
+      "cliVersion": "2.1.336",
+      "model": null,
+      "requestedWorkflow": "read-only",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "codex",
+      "startingCommit": "815fa3a8074fe7c70ecc226619c95dfa5fa0b7c7",
+      "promptSha256": "f5071b4c5d869187af006c5b27b28312ffc847967e63b01f051bca16919a0834",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "codex",
+      "cliVersion": "0.174.0",
+      "model": null,
+      "requestedWorkflow": "read-only",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "stock",
+      "startingCommit": "3f389fafb59908214cc913c8fd279dddb8ed39cf",
+      "promptSha256": "96f9f40fb71926146f5a5ebcdcb8c937b7c3fc4051d14ecff85ec3c25a06cfc3",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v051",
+      "startingCommit": "3f389fafb59908214cc913c8fd279dddb8ed39cf",
+      "promptSha256": "96f9f40fb71926146f5a5ebcdcb8c937b7c3fc4051d14ecff85ec3c25a06cfc3",
+      "turns": 1,
+      "pluginVersion": "0.5.1",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v09",
+      "startingCommit": "3f389fafb59908214cc913c8fd279dddb8ed39cf",
+      "promptSha256": "96f9f40fb71926146f5a5ebcdcb8c937b7c3fc4051d14ecff85ec3c25a06cfc3",
+      "turns": 1,
+      "pluginVersion": "0.9.0",
+      "product": "agy",
+      "cliVersion": "1.5.27",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "claude",
+      "startingCommit": "3f389fafb59908214cc913c8fd279dddb8ed39cf",
+      "promptSha256": "96f9f40fb71926146f5a5ebcdcb8c937b7c3fc4051d14ecff85ec3c25a06cfc3",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "claude",
+      "cliVersion": "2.1.336",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "codex",
+      "startingCommit": "3f389fafb59908214cc913c8fd279dddb8ed39cf",
+      "promptSha256": "96f9f40fb71926146f5a5ebcdcb8c937b7c3fc4051d14ecff85ec3c25a06cfc3",
+      "turns": 1,
+      "pluginVersion": null,
+      "product": "codex",
+      "cliVersion": "0.174.0",
+      "model": null,
+      "requestedWorkflow": "workspace-write",
+      "live": {
+        "status": "blocked",
+        "reasons": [
+          "namespace-permission-denied",
+          "no-verified-authenticated-model-only-egress",
+          "billing-and-quota-authorization-unverified"
+        ]
+      },
+      "metrics": {
+        "correctness": null,
+        "context": null,
+        "decisions": null,
+        "requirements": null,
+        "audit": null,
+        "speed": null,
+        "visualWeb": null,
+        "autonomy": null,
+        "security": null,
+        "tokenEfficiency": null
+      },
+      "telemetry": {
+        "elapsedMs": null,
+        "verifiedCorrectnessMs": null,
+        "tokens": null,
+        "toolCalls": null,
+        "failedCommands": null,
+        "redundantOperations": null,
+        "permissionPrompts": null,
+        "bypassRequests": null,
+        "interruptions": null,
+        "manualCorrections": null,
+        "cpuMs": null,
+        "rssKiB": null
+      },
+      "score": {
+        "status": "partial",
+        "coverageWeight": 0,
+        "pointsFromMeasuredMetrics": null,
+        "completeScore": null
+      }
+    }
+  ]
+}

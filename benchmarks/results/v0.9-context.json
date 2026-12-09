@@ -1,0 +1,606 @@
+{
+  "kind": "local-context-performance",
+  "modelRuns": 0,
+  "rows": [
+    {
+      "id": "backend-bug",
+      "arm": "v051",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 140,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 56096,
+        "cpuMs": 140
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 67,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54860,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v09",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 145,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55760,
+        "cpuMs": 140
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 69,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54908,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v09",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 131,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55932,
+        "cpuMs": 130
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 68,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54900,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v051",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 130,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 56180,
+        "cpuMs": 130
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 72,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54920,
+        "cpuMs": 70
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v051",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 136,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 56100,
+        "cpuMs": 140
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 72,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55060,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "backend-bug",
+      "arm": "v09",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 139,
+        "bytes": 3948,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55824,
+        "cpuMs": 140
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 78,
+        "bytes": 3926,
+        "files": 7,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54904,
+        "cpuMs": 70
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v051",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 125,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56044,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 69,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 55000,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v09",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 123,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56056,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 68,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 55012,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v09",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 124,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56188,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 87,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 54928,
+        "cpuMs": 80
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v051",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 138,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56156,
+        "cpuMs": 130
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 70,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 55020,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v051",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 120,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56048,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 67,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 54928,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "full-stack",
+      "arm": "v09",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 121,
+        "bytes": 3621,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 56016,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 66,
+        "bytes": 3598,
+        "files": 6,
+        "precision": 1,
+        "recall": 0.8571428571428571,
+        "rssKiB": 55124,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v051",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 123,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55736,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 64,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54996,
+        "cpuMs": 50
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v09",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 117,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55708,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 63,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55100,
+        "cpuMs": 50
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v09",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 123,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55648,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 67,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54996,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v051",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 119,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55484,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 65,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54980,
+        "cpuMs": 50
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v051",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 119,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55820,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 65,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55000,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "technical-audit",
+      "arm": "v09",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 121,
+        "bytes": 1703,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55756,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 66,
+        "bytes": 1681,
+        "files": 2,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54744,
+        "cpuMs": 50
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v051",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 120,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55616,
+        "cpuMs": 120
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 65,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55136,
+        "cpuMs": 50
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v09",
+      "round": 1,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 118,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55752,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 66,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54956,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v09",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 114,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55816,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 67,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54944,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v051",
+      "round": 2,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 116,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55916,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 68,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 54892,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v051",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 114,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55764,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 68,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55016,
+        "cpuMs": 60
+      }
+    },
+    {
+      "id": "agentic-ai",
+      "arm": "v09",
+      "round": 3,
+      "cold": {
+        "status": "passed",
+        "elapsedMs": 113,
+        "bytes": 1777,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55828,
+        "cpuMs": 110
+      },
+      "warm": {
+        "status": "passed",
+        "elapsedMs": 63,
+        "bytes": 1755,
+        "files": 3,
+        "precision": 1,
+        "recall": 1,
+        "rssKiB": 55036,
+        "cpuMs": 50
+      }
+    }
+  ]
+}
