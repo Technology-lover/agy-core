@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0-mcp.preview.1
+
+- Added an optional local MCP preview over stdio using the official SDK.
+- Reused v0.9 engines for retrieval, memory, task state, routing, quality, audit and artifact evidence.
+- Added read-only defaults, operator-enabled state writes, validated client examples and deterministic CI.
+- Preserved the v0.9 baseline as tag `v0.9.0` and kept the original archive outside version control.
+
 ## 0.9.0
 
 - Added workspace-local install, health, update, rollback and reversible removal.
@@ -26,3 +33,11 @@
 - Stabilized browser startup reporting and retained fail-closed isolation.
 
 The v0.9 user-wide workflow uses AGY's native local-directory installer and replaces an existing user-wide bundle when rerun.
+
+## Earlier development
+
+- **0.5.0** introduced local browser workflows, isolation checks and visual evidence. [v0.5 notes](docs/V0.5.md)
+- **0.4.0** added task specifications, evidence-backed audit, change review and completion gates. [v0.4 notes](docs/V0.4.md)
+- **0.3.0–0.3.1** added batched retrieval and stabilized sandbox behavior. [v0.3 notes](docs/V0.3.md)
+- **0.2.0** added the static index and graph, symbol trace, impact analysis and project memory. [v0.2 notes](docs/V0.2.md)
+- **0.1.0** introduced the native engineering plugin and bounded lexical retrieval. [Native architecture](docs/ARCHITECTURE.md)

@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { canonicalRoot, storageUnavailable, withRepository } from './repository.mjs';
 import { withState } from './state.mjs';
 import { audit } from './quality/audit.mjs';
@@ -82,7 +83,7 @@ function gate(task, current) {
   };
 }
 
-function verifiedRecord(repo, root, request, current) {
+function verifiedRecord(repo, root, request, current, identity) {
   if (Object.keys(request).some(key => !['check', 'status', 'reason'].includes(key))) {
     throw new Error('Unsupported verification field; executable and arguments are fixed by the selected check.');
   }
@@ -100,7 +101,7 @@ function verifiedRecord(repo, root, request, current) {
   const outcome = verify(repo, request.check, current);
   if (!outcome.executable) return outcome;
   let after;
-  try { after = withRepository(root, snapshot, true); }
+  try { after = withRepository(root, snapshot, true, identity); }
   catch {
     return { ...outcome, status: 'unverified', limits: [...outcome.limits, 'Post-check fingerprint unavailable.'] };
   }
@@ -112,7 +113,7 @@ function verifiedRecord(repo, root, request, current) {
 }
 
 function execute(repo, state, options) {
-  const { action, taskId, request, root } = options;
+  const { action, taskId, request, root, identity } = options;
   if (action === 'audit') return audit(repo, request, taskId ? obtain(tasks(state), taskId).spec : null);
   function work() {
     const store = tasks(state);
@@ -146,7 +147,7 @@ function execute(repo, state, options) {
     }
     let result;
     if (action === 'verify') {
-      result = verifiedRecord(repo, root, request, current);
+      result = verifiedRecord(repo, root, request, current, identity);
       task.evidence = [...task.evidence.filter(record => record.id !== result.id), result];
     } else if (action === 'save-findings') {
       result = audit(repo, request, task.spec);
@@ -167,26 +168,34 @@ function execute(repo, state, options) {
   return mutations.has(action) ? state.locked('quality', work) : work();
 }
 
-try {
+export function runQuality(options) {
+  const { action, root, taskId, identity } = options;
+  if (action === 'checks') return availability();
+  return withRepository(root, repo => action === 'visual' ? recordVisual(repo, options) :
+    action === 'audit' && taskId === undefined ? execute(repo, null, options) :
+      withState(root, repo.identity, state => execute(repo, state, options), !mutations.has(action)), true, identity);
+}
+
+async function cli() {
   if (process.platform !== 'linux') throw new Error('Linux with procfs is required.');
   const argv = process.argv.slice(2);
   if (argv.length === 1 && argv[0] === '--help') writeFileSync(1, usage + '\n');
   else {
-    const options = args(argv);
-    const { action, root, taskId } = options;
-    const result = action === 'checks' ? availability() : await withRepository(root, repo =>
-      action === 'visual' ? recordVisual(repo, options) :
-      action === 'audit' && taskId === undefined ? execute(repo, null, options) :
-        withState(root, repo.identity, state => execute(repo, state, options), !mutations.has(action)), true);
+    const result = await runQuality(args(argv));
     const output = JSON.stringify(result) + '\n';
     if (Buffer.byteLength(output) > 64000) {
       throw new Error('Quality output limit exceeded; use a smaller task or finding set.');
     }
     writeFileSync(1, output);
   }
-} catch (error) {
-  const message = storageUnavailable(error) ? 'Storage or sandbox access blocked (' + error.code +
-    '); persistence was not confirmed. Use native reads without sandbox bypass.' : error.code ?? error.message;
-  writeFileSync(2, 'Quality unavailable: ' + message + '\n');
-  process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { await cli(); }
+  catch (error) {
+    const message = storageUnavailable(error) ? 'Storage or sandbox access blocked (' + error.code +
+      '); persistence was not confirmed. Use native reads without sandbox bypass.' : error.code ?? error.message;
+    writeFileSync(2, 'Quality unavailable: ' + message + '\n');
+    process.exitCode = 1;
+  }
 }

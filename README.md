@@ -1,6 +1,16 @@
-# AGY-Core v0.9
+# AGY-Core
 
-AGY-Core adds task routing, engineering and productivity skills, structural context, project memory, visual workflows and quality evidence to Google Antigravity. Workspace plugin validation is tested with AGY CLI 1.5.27. The context command requires Node.js 22+, Git, and Linux with procfs. It uses ripgrep when available.
+AGY-Core packages the v0.9 Antigravity plugin and a local MCP preview for collaborative research. The native plugin keeps its 12 skills, permanent rule, independent reviewer and visual workflows. The MCP server shares the local retrieval, memory, routing, audit, quality and artifact engines over stdio.
+
+## Team quick start
+
+Clone this private repository and check out `v0.10.0-mcp.preview.1`. Run `npm ci --ignore-scripts` and `npm test` on non-root Linux with procfs, Git, Python 3.11+ and Node.js 22.13+. Set up one local client using the [installation and configuration guide](mcp/INSTALL.md). Start with the default read-only tools. Project state writes require explicit opt-in.
+
+[Tool reference](mcp/TOOLS.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Benchmarks](BENCHMARKS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+## Native plugin
+
+For a plugin-only install, use the native commands below. Node.js and Git support the Linux helpers. Native image generation, browser tooling and independent delegation require the corresponding Antigravity capabilities.
 
 ## User-wide quick start
 
@@ -98,7 +108,7 @@ project=/absolute/path/to/project
 
 ## Development
 
-Run `npm test` with Node.js 22.13+ and Git. The tests use disposable Git repositories. If AGY is available, they also run strict validation against the staged workspace bundle with a temporary home. No npm install is needed.
+Run `npm ci --ignore-scripts` then `npm test` for all 82 native regressions and 11 MCP checks. The stdio suite covers negotiation, discovery, real tool calls, validation, root isolation, symlink and path protection, malformed traffic, bounds and shutdown. `npm run test:mcp` runs only the MCP suite. With Antigravity CLI installed, the native lifecycle tests also strictly validate disposable plugin bundles. Use `agy plugin validate --strict .` for a direct validator run.
 
 See [research](docs/RESEARCH.md), [architecture](docs/ARCHITECTURE.md), [security](SECURITY.md) and the [paired benchmark procedure](docs/BENCHMARKS.md).
 

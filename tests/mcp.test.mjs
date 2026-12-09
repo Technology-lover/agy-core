@@ -1,0 +1,272 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { closeSync, constants, createReadStream, createWriteStream, existsSync, linkSync, mkdirSync, mkdtempSync,
+  openSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import { createFixture } from '../benchmarks/repository.mjs';
+
+const entry = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
+const timeout = { timeout: 7000 };
+const source = 'export function countItems() { return 3; }';
+const files = {
+  'lib/items.mjs': source + '\n',
+  'app.mjs': "import { countItems } from './lib/items.mjs';\nexport const count = countItems();\n",
+  'tests/app.test.mjs': "import { count } from '../app.mjs';\nif (count !== 3) throw Error('Unexpected count');\n",
+  'notes.md': 'Approved project note\n',
+  'replace.md': 'Replaceable evidence\n',
+};
+function fixture(t) {
+  const temp = mkdtempSync(join(tmpdir(), 'agy-mcp-test-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, 'project');
+  const state = join(temp, 'state');
+  mkdirSync(state, 0o700);
+  createFixture(root, files, true);
+  return { root, state, temp };
+}
+
+// Real OS pipes connect the official SDK client to a separate stdio server.
+// Named pipes work both in CI and in sandboxes that restrict Node's socketpair-based spawn pipes.
+function wire(t, fixture, options = {}) {
+  const directory = mkdtempSync(join(fixture.temp, 'stdio-'));
+  const inputPath = join(directory, 'in');
+  const outputPath = join(directory, 'out');
+  execFileSync('/usr/bin/mkfifo', ['-m', '600', inputPath, outputPath], { stdio: 'ignore' });
+  const keepers = [openSync(inputPath, constants.O_RDWR), openSync(outputPath, constants.O_RDWR)];
+  const childIn = openSync(inputPath, 'r');
+  const childOut = openSync(outputPath, 'w');
+  const errorPath = join(directory, 'stderr');
+  const childErr = openSync(errorPath, 'wx', 0o600);
+  const input = createWriteStream(inputPath, { fd: openSync(inputPath, 'w') });
+  const output = createReadStream(outputPath, { fd: openSync(outputPath, 'r') });
+  const command = options.command ?? process.execPath;
+  const args = options.args ?? [entry, '--root', fixture.root, '--state-dir', fixture.state,
+    ...(options.write ? ['--allow-state-writes'] : [])];
+  const child = spawn(command, args, { stdio: [childIn, childOut, childErr],
+    env: { PATH: '/usr/bin:/bin', TMPDIR: fixture.temp, XDG_STATE_HOME: fixture.state },
+    cwd: fixture.temp });
+  // Source analysis requires scratch outside the project; both paths are disposable fixtures.
+  const exit = once(child, 'exit');
+  for (const fd of [...keepers, childIn, childOut, childErr]) closeSync(fd);
+  t.after(async () => {
+    input.end();
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    await exit;
+    output.destroy();
+  });
+  return { input, output, exit, errorPath };
+}
+
+async function connect(t, fixture, options) {
+  const io = wire(t, fixture, options);
+  const client = new Client({ name: 'agy-core-tests', version: '1.0.0' }, {
+    versionNegotiation: { mode: options?.mode ?? 'legacy' },
+  });
+  const channel = new StdioServerTransport(io.output, io.input);
+  await client.connect(channel, timeout);
+  t.after(() => client.close());
+  const call = (name, args = {}) => client.callTool({ name: 'agy_' + name, arguments: args }, timeout);
+  const get = async (...args) => {
+    const response = await call(...args);
+    assert.ok(!response.isError, JSON.stringify(response));
+    assert.equal(response.structuredContent.ok, true);
+    assert.deepEqual(JSON.parse(response.content[0].text), response.structuredContent);
+    return response.structuredContent.data;
+  };
+  return { client, call, get };
+}
+
+test('MCP legacy initialization and strict read-only tool discovery', timeout, async t => {
+  const f = fixture(t);
+  const client = await connect(t, f);
+  assert.equal(client.client.getServerVersion().name, 'agy-core');
+  const { tools } = await client.client.listTools({}, timeout);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), [
+    'artifacts', 'audit', 'batch', 'completion', 'context', 'health', 'impact', 'memory',
+    'permissions', 'recovery', 'review', 'route', 'task', 'trace',
+  ].map(name => 'agy_' + name));
+  assert.ok(tools.every(tool => tool.annotations.readOnlyHint && tool.inputSchema.type === 'object'));
+  assert.equal((await client.get('health')).repository.status, 'available');
+  await assert.rejects(client.call('task_write', { confirm: true }), /not found/);
+  assert.equal(existsSync(join(f.state, 'agy-core')), false);
+});
+
+test('MCP modern protocol discovery and tool call', timeout, async t => {
+  const client = await connect(t, fixture(t), { mode: { pin: '2026-07-28' } });
+  assert.ok(client.client.getDiscoverResult());
+  assert.ok((await client.client.listTools({}, timeout)).tools.some(tool => tool.name === 'agy_health'));
+  const health = await client.get('health');
+  assert.equal(health.protocols[0], '2026-07-28');
+  assert.equal(health.stateWrites, false);
+});
+
+test('context, dependency, impact and deduplicated batch use the real engines', timeout, async t => {
+  const client = await connect(t, fixture(t));
+  assert.ok((await client.get('context', { query: 'countItems' })).results.some(row => row.path === 'lib/items.mjs'));
+  assert.ok((await client.get('trace', { symbol: 'countItems' })).results.some(row => row.path === 'app.mjs'));
+  assert.ok((await client.get('impact', { file: 'lib/items.mjs' })).results.some(row => row.test));
+  const read = { op: 'read', file: 'lib/items.mjs', start: 1, end: 1 };
+  const batch = await client.get('batch', { operations: [read, read, { op: 'overview' }, { op: 'changes' }] });
+  assert.deepEqual(batch.operations.map(row => row.status), ['complete', 'complete', 'complete', 'complete']);
+  assert.equal(batch.excerpts.length, 1);
+  assert.equal(batch.excerpts[0].text, source);
+  assert.deepEqual(batch.operations[0].data.excerptIds, batch.operations[1].data.excerptIds);
+});
+
+test('routing, recovery and permission previews have advisory semantics', timeout, async t => {
+  const client = await connect(t, fixture(t));
+  const route = await client.get('route', { intent: 'review', risks: ['outside-root'], independent: 4 });
+  assert.equal(route.permissions.profile, 'sensitive');
+  assert.equal(route.permissions.appliesSettings, false);
+  assert.equal(route.delegation.agents, 0);
+  assert.equal((await client.get('recovery', { cause: 'transient', retries: 0, changed: true, idempotent: true })).retry, true);
+  assert.ok((await client.get('permissions')).profiles.untrusted);
+});
+
+test('strict schemas reject unknown fields, invalid targets, ranges and oversized calls', timeout, async t => {
+  const client = await connect(t, fixture(t), { write: true });
+  for (const [name, input] of [
+    ['health', { root: '/other/workspace' }],
+    ['context', { query: 'countItems', depth: 6 }],
+    ['batch', { operations: [{ op: 'read', file: 'notes.md', start: 2, end: 1 }] }],
+    ['impact', { file: 'app.mjs', symbol: 'countItems' }],
+    ['memory_write', { change: { action: 'clear' } }],
+    ['quality_write', { confirm: true, taskId: 'quality', change: { action: 'verify', check: 'project-tests' } }],
+    ['batch', { operations: Array.from({ length: 9 }, () => ({ op: 'overview' })) }],
+  ]) assert.equal((await client.call(name, input)).isError, true, name);
+  const claim = { title: 'Bounded test fixture', category: 'testing', classification: 'informational',
+    confidence: 'high', severity: 'none', remediation: 'x'.repeat(400),
+    references: [{ path: 'app.mjs', start: 1, end: 1, evidence: 'x'.repeat(950) }] };
+  const response = await client.call('audit', { findings: Array(16).fill(claim) });
+  assert.equal(response.structuredContent.error.code, 'INPUT_LIMIT');
+  const batch = await client.get('batch', { operations: [{ op: 'overview' }, { op: 'trace', symbol: 'countItems' }], bytes: 3000 });
+  assert.ok(Buffer.byteLength(JSON.stringify(batch)) <= 3000);
+});
+
+test('MCP blocks traversal, sensitive paths, symlink and hard-link escapes', timeout, async t => {
+  const f = fixture(t);
+  const outside = join(f.temp, 'outside.md');
+  writeFileSync(outside, 'This unrelated content must stay private.\n');
+  symlinkSync(outside, join(f.root, 'link.md'));
+  symlinkSync(f.temp, join(f.root, 'linked-dir'));
+  linkSync(outside, join(f.root, 'hard.md'));
+  unlinkSync(join(f.root, 'replace.md'));
+  symlinkSync(outside, join(f.root, 'replace.md'));
+  const client = await connect(t, f);
+  for (const path of ['../outside.md', outside, '.env', '.git/config', '.mcp.json', '.mozilla/profile.json']) {
+    assert.equal((await client.call('artifacts', { paths: [path] })).isError, true);
+  }
+  const { artifacts } = await client.get('artifacts', { paths: ['link.md', 'linked-dir/outside.md', 'hard.md', 'notes.md', 'replace.md'] });
+  assert.deepEqual(artifacts.map(row => row.status), ['unavailable', 'unavailable', 'unavailable', 'observed', 'unavailable']);
+  assert.match(artifacts[3].sha256, /^[a-f0-9]{64}$/);
+  const batch = await client.get('batch', { operations: [{ op: 'read', file: 'replace.md' }] });
+  assert.equal(batch.operations[0].status, 'failed');
+  assert.doesNotMatch(JSON.stringify({ artifacts, batch }), /unrelated content/);
+});
+
+test('memory and checkpoints remain isolated across roots and survive read-only restart', timeout, async t => {
+  const f = fixture(t);
+  const client = await connect(t, f, { write: true });
+  const record = (await client.get('memory_write', { confirm: true, change: { action: 'add',
+    record: { text: 'Review countItems.', kind: 'requirement', trust: 'user-confirmed', provenance: 'Test fixture' } } })).record;
+  const taskId = 'handoff';
+  await client.get('task_write', { taskId, confirm: true, change: { action: 'start', title: 'Handoff',
+    requirements: [{ text: 'Review the deliverable.', origin: 'user' }],
+    steps: [{ id: 'check', text: 'Inspect the note.', needs: [], status: 'pending' }],
+  } });
+  await client.get('task_write', { taskId, confirm: true, change: { action: 'update', revision: 1, artifacts: ['notes.md'] } });
+  assert.equal((await client.call('task_write', { taskId, confirm: true,
+    change: { action: 'update', revision: 1 } })).isError, true);
+  const readOnly = await connect(t, f);
+  assert.equal((await readOnly.get('memory', { id: record.id })).records[0].id, record.id);
+  assert.equal((await readOnly.get('task', { action: 'resume', taskId })).artifacts[0].status, 'current');
+  writeFileSync(join(f.root, 'notes.md'), 'Revised note\n');
+  assert.equal((await readOnly.get('task', { action: 'resume', taskId })).artifacts[0].status, 'stale');
+  const other = join(f.temp, 'other');
+  createFixture(other, files, true);
+  const isolated = await connect(t, { ...f, root: other });
+  assert.deepEqual((await isolated.get('memory')).records, []);
+  assert.deepEqual((await isolated.get('task', { action: 'list' })).tasks, []);
+  renameSync(f.root, join(f.temp, 'previous'));
+  createFixture(f.root, files, true);
+  assert.equal((await readOnly.call('task', { action: 'list' })).isError, true);
+  assert.equal((await readOnly.call('memory')).isError, true);
+});
+
+test('MCP validates audit evidence, runs a fixed syntax check and reports stale completion', timeout, async t => {
+  const f = fixture(t);
+  const client = await connect(t, f, { write: true });
+  const taskId = 'quality';
+  const claim = { title: 'Count function observed', category: 'correctness', classification: 'informational',
+    confidence: 'high', severity: 'none', remediation: 'No change requested.',
+    references: [{ path: 'lib/items.mjs', start: 1, end: 1, evidence: source }] };
+  assert.equal((await client.get('audit', { findings: [claim] })).findings[0].classification, 'informational');
+  assert.equal((await client.call('audit', { findings: [{ ...claim,
+    references: [{ ...claim.references[0], evidence: 'unmatched' }] }] })).isError, true);
+  await client.get('quality_write', { taskId, confirm: true, change: { action: 'init',
+    spec: { title: 'Count review', items: [{ id: 'requirement', kind: 'requirement', origin: 'user', text: 'Keep the count stable.' }],
+      checks: ['javascript-syntax'] } } });
+  const check = await client.get('quality_write', { taskId, confirm: true, change: { action: 'verify', check: 'javascript-syntax' } });
+  assert.equal(check.status, 'passed');
+  assert.equal((await client.get('completion', { taskId })).status, 'incomplete');
+  writeFileSync(join(f.root, 'lib/items.mjs'), source.replace('3', '4') + '\n');
+  assert.equal((await client.get('completion', { taskId })).requiredChecks[0].status, 'stale');
+  assert.ok((await client.get('review', { taskId })).verification.some(row => row.status === 'stale'));
+});
+
+test('MCP legacy negotiation, malformed JSON recovery, unknown method and EOF shutdown', timeout, async t => {
+  for (const version of ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25', '2099-01-01']) {
+    const io = wire(t, fixture(t));
+    const lines = createInterface({ input: io.output })[Symbol.asyncIterator]();
+    const send = (id, method, params) => io.input.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    io.input.write('{malformed}\n');
+    send(1, 'initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'raw', version: '1' } });
+    const initialized = JSON.parse((await lines.next()).value);
+    assert.equal(initialized.result.protocolVersion, version === '2099-01-01' ? '2025-11-25' : version);
+    send(undefined, 'notifications/initialized');
+    send(2, 'test/unknown');
+    assert.equal(JSON.parse((await lines.next()).value).error.code, -32601);
+    io.input.end();
+    assert.deepEqual(await io.exit, [0, null]);
+  }
+});
+
+test('oversized wire traffic closes cleanly and a symlink root fails at startup', timeout, async t => {
+  const f = fixture(t);
+  const io = wire(t, f);
+  io.input.on('error', error => assert.equal(error.code, 'EPIPE'));
+  io.input.end('x'.repeat(70000));
+  assert.deepEqual(await io.exit, [0, null]);
+  assert.match(readFileSync(io.errorPath, 'utf8'), /oversized/);
+  const alias = join(f.temp, 'alias');
+  symlinkSync(f.root, alias);
+  const blocked = wire(t, { ...f, root: alias });
+  assert.deepEqual(await blocked.exit, [1, null]);
+  assert.match(readFileSync(blocked.errorPath, 'utf8'), /canonical/);
+  const unauthorized = wire(t, f, { args: [entry, '--root', f.root, '--allow-state-writes'] });
+  assert.deepEqual(await unauthorized.exit, [1, null]);
+  assert.match(readFileSync(unauthorized.errorPath, 'utf8'), /--state-dir/);
+});
+
+test('documented Antigravity, Claude Code and Codex launch examples connect via the SDK', { timeout: 12000 }, async t => {
+  const f = fixture(t);
+  const examples = new URL('../mcp/examples/', import.meta.url);
+  const json = file => JSON.parse(readFileSync(new URL(file, examples))).mcpServers['agy-core'];
+  const toml = spawnSync('/usr/bin/python3', ['-c',
+    'import json,sys,tomllib; print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))["mcp_servers"]["agy-core"]))',
+    fileURLToPath(new URL('codex.toml', examples))], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.equal(toml.status, 0, toml.stderr);
+  for (const config of [json('antigravity.json'), json('claude-code.json'), JSON.parse(toml.stdout)]) {
+    assert.equal(config.command, '/absolute/path/to/node');
+    assert.deepEqual(config.args, ['/absolute/path/to/agy-core/mcp/server.mjs', '--root', '/absolute/path/to/project']);
+    const client = await connect(t, f, { command: process.execPath, args: [entry, config.args[1], f.root] });
+    assert.equal((await client.get('health')).repository.status, 'available');
+  }
+});

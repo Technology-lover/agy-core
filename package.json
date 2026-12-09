@@ -1,11 +1,22 @@
 {
   "name": "agy-core",
-  "version": "0.9.0",
+  "version": "0.10.0-mcp.preview.1",
   "private": true,
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "test:visual": "node --test --test-isolation=none tests/visual.test.mjs",
-    "bench:visual": "node benchmarks/visual.mjs run"
+    "bench:visual": "node benchmarks/visual.mjs run",
+    "test:mcp": "node --test --test-isolation=none tests/mcp.test.mjs",
+    "mcp": "node mcp/server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
   }
 }

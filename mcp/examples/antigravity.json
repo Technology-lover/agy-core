@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agy-core": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/agy-core/mcp/server.mjs", "--root", "/absolute/path/to/project"]
+    }
+  }
+}

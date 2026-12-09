@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { canonicalRoot, hasSensitiveContent, read, safePath, storageUnavailable, textSource, withApprovedDirectory } from './repository.mjs';
 import { text, validTaskId } from './quality/records.mjs';
 import { digest, withState } from './state.mjs';
@@ -187,7 +188,13 @@ function handle(action, taskId, workspace, state, input) {
   return writes.includes(action) ? state.locked('tasks', operate) : operate();
 }
 
-try {
+export function runTask(path, action, task, request, identity) {
+  return withApprovedDirectory(path, workspace => action === 'inspect' ?
+    handle(action, task, workspace, null, request) : withState(path, workspace.identity,
+      state => handle(action, task, workspace, state, request), !writes.includes(action)), identity);
+}
+
+function cli() {
   const [action, ...args] = process.argv.slice(2);
   const values = new Map();
   for (let i = 0; i < args.length; i += 2) {
@@ -209,12 +216,15 @@ try {
   if (raw) try { request = JSON.parse(raw); } catch { throw new Error('Invalid structured task JSON.'); }
   const path = canonicalRoot(root);
   if (path !== root) throw new Error('Use the exact canonical workspace path.');
-  const result = withApprovedDirectory(path, workspace => action === 'inspect' ?
-    handle(action, task, workspace, null, request) : withState(path, workspace.identity,
-      state => handle(action, task, workspace, state, request), !writes.includes(action)));
+  const result = runTask(path, action, task, request);
   writeFileSync(1, JSON.stringify(result) + '\n');
-} catch (error) {
-  writeFileSync(2, 'Task unavailable: ' + (storageUnavailable(error) ?
-    'storage blocked (' + error.code + '); the requested change was not confirmed.' : error.code ?? error.message) + '\n');
-  process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { cli(); }
+  catch (error) {
+    writeFileSync(2, 'Task unavailable: ' + (storageUnavailable(error) ?
+      'storage blocked (' + error.code + '); the requested change was not confirmed.' : error.code ?? error.message) + '\n');
+    process.exitCode = 1;
+  }
 }

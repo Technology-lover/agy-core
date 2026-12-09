@@ -242,7 +242,7 @@ function render(root, results, limit, preparation) {
     if (!candidate.incomplete.includes('batch output byte limit')) candidate.incomplete.push('batch output byte limit');
     output = pack();
   }
-  writeFileSync(1, output);
+  return output;
 }
 
 export async function batch(args) {
@@ -253,118 +253,123 @@ export async function batch(args) {
   process.once('SIGINT', cancel);
   process.once('SIGTERM', cancel);
   try {
-    await withRepository(request.root, async repo => {
-      const baseNotes = [...omitted];
-      const results = [];
-      const tasks = request.operations.map((input, i) => {
-        try { return validate(input, repo.path); }
-        catch (error) {
-          const known = typeof input?.op === 'string' && Object.hasOwn(fields, input.op);
-          results[i] = failed(known ? input.op : 'unknown', error.message);
-          return null;
-        }
-      });
-      const structural = tasks.filter(task => task?.options && !(
-        task.options.operation === 'lookup' && task.options.flags.file));
-      let indexed;
-      let edges;
-      let indexError;
-      let stateError;
-      let indexNotes = [];
-      const memo = new Map();
-      function runMetadata(state) {
-        if (structural.length) {
-          omitted.clear();
-          try {
-            indexed = withinBudget(Math.min(3200, budget()), () => buildIndex(repo, state, {
-              readOnly: true, priorities: [...new Set(structural.flatMap(({ options: { flags } }) =>
-                words(flags.symbol ?? flags.query ?? flags.file)))].slice(0, 24),
-            }));
-            edges = graph(indexed.entries);
-            indexed.reuseExcerpts = true;
-          } catch (error) { indexError = error; }
-          indexNotes = [...omitted];
-          if (stateError) indexNotes.push('private cache unavailable; used transient indexing');
-        }
-        for (const [i, task] of tasks.entries()) {
-          if (!task || task.op === 'read') continue;
-          omitted.clear();
-          try {
-            if (controller.signal.aborted || !budget()) throw new Error('Batch cancelled or time budget exhausted.');
-            if ((structural.includes(task) && indexError) || (task.op === 'memory' && stateError)) {
-              throw indexError ?? stateError;
-            }
-            const started = performance.now();
-            const data = withinBudget(request.timeout, () => {
-              if (task.op === 'overview') return overview(repo);
-              if (task.op === 'visual') {
-                const result = visualContext(repo, task);
-                result.limits.forEach(note => omitted.add(note));
-                return result;
-              }
-              if (task.op === 'changes') return changes(repo, task, indexed);
-              if (task.op === 'memory') return memory(repo, state, task);
-              if (task.options.operation === 'lookup' && task.options.flags.file) return fileLookup(repo, task.options);
-              const { limit, flags, ...query } = task.options;
-              const { limit: ignoredLimit, ...keyFlags } = flags;
-              const key = JSON.stringify({ ...query, flags: keyFlags });
-              const saved = memo.get(key);
-              if (!saved || saved.data.limit < limit && saved.data.nextOffset !== null) {
-                const result = context(repo, null, task.options, indexed, edges);
-                memo.set(key, { notes: [...omitted], data: result });
-              }
-              const match = memo.get(key);
-              for (const note of match.notes) omitted.add(note);
-              const { cache, requirements, ...result } = match.data;
-              if (task.op !== 'tests') {
-                const next = result.results[limit]?.candidateOffset;
-                if (next !== undefined) omitted.add('result page limit');
-                return { ...result, limit, nextOffset: next ?? result.nextOffset,
-                  results: result.results.slice(0, limit) };
-              }
-              const related = result.results.filter(row => row.test);
-              if (related.length > task.limit) omitted.add('related test result limit');
-              return { ...result, results: related.slice(0, task.limit) };
-            });
-            if (performance.now() - started >= request.timeout) omitted.add('operation deadline reached');
-            results[i] = complete(task.op, data, [...new Set([
-              ...baseNotes, ...(structural.includes(task) ? indexNotes : []), ...omitted,
-            ])]);
-          } catch (error) { results[i] = failed(task.op, error.code ?? error.message); }
-        }
-      }
-      if (structural.length || tasks.some(task => task?.op === 'memory')) {
-        let ran = false;
-        try {
-          withState(repo.path, repo.identity, state => {
-            ran = true;
-            runMetadata(state);
-          }, true);
-        } catch (error) {
-          if (ran) throw error;
-          stateError = error;
-          runMetadata(null);
-        }
-      } else runMetadata(null);
-      const reads = tasks.map((task, i) => [task, i]).filter(([task]) => task?.op === 'read');
-      let next = 0;
-      await Promise.all(Array.from({ length: Math.min(request.concurrency, reads.length) }, async () => {
-        while (next < reads.length) {
-          const [task, i] = reads[next++];
-          try {
-            const notes = [...baseNotes];
-            results[i] = complete(task.op, await targetRead(repo, task, controller.signal, request.timeout, notes), notes);
-          } catch (error) { results[i] = failed(task.op, error.code ?? error.message); }
-        }
-      }));
-      render(repo.path, results, request.bytes, indexed && {
-        indexedFiles: indexed.entries.size, cacheHits: indexed.info.hits, parsed: indexed.info.parsed,
-        readBytes: indexed.info.readBytes,
-      });
-      if (controller.signal.aborted) process.exitCode = 130;
-    }, request.operations.some(item => item?.op === 'visual') ? 'visual' : false);
+    const output = await executeBatch(request, controller.signal);
+    writeFileSync(1, output);
+    if (controller.signal.aborted) process.exitCode = 130;
   } finally {
     process.removeListener('SIGINT', cancel);
     process.removeListener('SIGTERM', cancel);
   }
+}
+
+export async function executeBatch(request, signal, identity) {
+  return withRepository(request.root, async repo => {
+    const baseNotes = [...omitted];
+    const results = [];
+    const tasks = request.operations.map((input, i) => {
+      try { return validate(input, repo.path); }
+      catch (error) {
+        const known = typeof input?.op === 'string' && Object.hasOwn(fields, input.op);
+        results[i] = failed(known ? input.op : 'unknown', error.message);
+        return null;
+      }
+    });
+    const structural = tasks.filter(task => task?.options && !(
+      task.options.operation === 'lookup' && task.options.flags.file));
+    let indexed;
+    let edges;
+    let indexError;
+    let stateError;
+    let indexNotes = [];
+    const memo = new Map();
+    function runMetadata(state) {
+      if (structural.length) {
+        omitted.clear();
+        try {
+          indexed = withinBudget(Math.min(3200, budget()), () => buildIndex(repo, state, {
+            readOnly: true, priorities: [...new Set(structural.flatMap(({ options: { flags } }) =>
+              words(flags.symbol ?? flags.query ?? flags.file)))].slice(0, 24),
+          }));
+          edges = graph(indexed.entries);
+          indexed.reuseExcerpts = true;
+        } catch (error) { indexError = error; }
+        indexNotes = [...omitted];
+        if (stateError) indexNotes.push('private cache unavailable; used transient indexing');
+      }
+      for (const [i, task] of tasks.entries()) {
+        if (!task || task.op === 'read') continue;
+        omitted.clear();
+        try {
+          if (signal.aborted || !budget()) throw new Error('Batch cancelled or time budget exhausted.');
+          if ((structural.includes(task) && indexError) || (task.op === 'memory' && stateError)) {
+            throw indexError ?? stateError;
+          }
+          const started = performance.now();
+          const data = withinBudget(request.timeout, () => {
+            if (task.op === 'overview') return overview(repo);
+            if (task.op === 'visual') {
+              const result = visualContext(repo, task);
+              result.limits.forEach(note => omitted.add(note));
+              return result;
+            }
+            if (task.op === 'changes') return changes(repo, task, indexed);
+            if (task.op === 'memory') return memory(repo, state, task);
+            if (task.options.operation === 'lookup' && task.options.flags.file) return fileLookup(repo, task.options);
+            const { limit, flags, ...query } = task.options;
+            const { limit: ignoredLimit, ...keyFlags } = flags;
+            const key = JSON.stringify({ ...query, flags: keyFlags });
+            const saved = memo.get(key);
+            if (!saved || saved.data.limit < limit && saved.data.nextOffset !== null) {
+              const result = context(repo, null, task.options, indexed, edges);
+              memo.set(key, { notes: [...omitted], data: result });
+            }
+            const match = memo.get(key);
+            for (const note of match.notes) omitted.add(note);
+            const { cache, requirements, ...result } = match.data;
+            if (task.op !== 'tests') {
+              const next = result.results[limit]?.candidateOffset;
+              if (next !== undefined) omitted.add('result page limit');
+              return { ...result, limit, nextOffset: next ?? result.nextOffset,
+                results: result.results.slice(0, limit) };
+            }
+            const related = result.results.filter(row => row.test);
+            if (related.length > task.limit) omitted.add('related test result limit');
+            return { ...result, results: related.slice(0, task.limit) };
+          });
+          if (performance.now() - started >= request.timeout) omitted.add('operation deadline reached');
+          results[i] = complete(task.op, data, [...new Set([
+            ...baseNotes, ...(structural.includes(task) ? indexNotes : []), ...omitted,
+          ])]);
+        } catch (error) { results[i] = failed(task.op, error.code ?? error.message); }
+      }
+    }
+    if (structural.length || tasks.some(task => task?.op === 'memory')) {
+      let ran = false;
+      try {
+        withState(repo.path, repo.identity, state => {
+          ran = true;
+          runMetadata(state);
+        }, true);
+      } catch (error) {
+        if (ran) throw error;
+        stateError = error;
+        runMetadata(null);
+      }
+    } else runMetadata(null);
+    const reads = tasks.map((task, i) => [task, i]).filter(([task]) => task?.op === 'read');
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(request.concurrency, reads.length) }, async () => {
+      while (next < reads.length) {
+        const [task, i] = reads[next++];
+        try {
+          const notes = [...baseNotes];
+          results[i] = complete(task.op, await targetRead(repo, task, signal, request.timeout, notes), notes);
+        } catch (error) { results[i] = failed(task.op, error.code ?? error.message); }
+      }
+    }));
+    return render(repo.path, results, request.bytes, indexed && {
+      indexedFiles: indexed.entries.size, cacheHits: indexed.info.hits, parsed: indexed.info.parsed,
+      readBytes: indexed.info.readBytes,
+    });
+  }, request.operations.some(item => item?.op === 'visual') ? 'visual' : false, identity);
 }

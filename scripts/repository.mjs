@@ -28,7 +28,9 @@ export const dirFlags = constants.O_RDONLY | constants.O_DIRECTORY | constants.O
 const pathFlags = 0x200000 | constants.O_NOFOLLOW;
 const sensitivePaths = [
   /^\.env(?:$|[._-]|rc$)/i,
-  /^\.(?:git|hg|svn|ssh|aws|azure|gnupg|config|agents|codex|gemini|npmrc|netrc|pypirc|docker|kube)$/i,
+  /^\.(?:git|hg|svn|ssh|aws|azure|gnupg|config|agents|codex|gemini|npmrc|netrc|pypirc|docker|kube|mcp\.json|claude\.json)$/i,
+  /^\.(?:cache|checkpoints|local|mozilla|antigravity(?:-ide)?|claude|password-store)$/i,
+  /^(?:google-chrome(?:-beta|-unstable)?|brave-browser|microsoft-edge(?:-beta|-dev)?|user data|mcp_config\.json|benchmark-results|transcripts?|session[-_]logs?)$/i,
   /^(?:node_modules|vendor|dist|coverage|browser[-_]profiles?)(?:$|[._-])/i,
   /(?:^|[._-])(?:secrets?|credentials?|private[_-]?keys?|api[_-]?keys?|auth[_-]?tokens?|service[_-]?accounts?)(?:$|[._-])/i,
   /^(?:id_(?:rsa|dsa|ecdsa|ed25519))/i,
@@ -52,7 +54,12 @@ export function budget() {
 export function freshInventoryBudget(run) {
   const previous = [deadline, operationDeadline];
   deadline = operationDeadline = performance.now() + 5000;
-  try { return run(); } finally { [deadline, operationDeadline] = previous; }
+  const restore = () => { [deadline, operationDeadline] = previous; };
+  let result;
+  try { result = run(); } catch (error) { restore(); throw error; }
+  if (result instanceof Promise) return result.finally(restore);
+  restore();
+  return result;
 }
 
 export function withinBudget(ms, run) {
@@ -346,7 +353,20 @@ export function canonicalRoot(value) {
   return path;
 }
 
-export function withRepository(path, run, mode = false) {
+function directoryIdentity(fd) {
+  const stat = fstatSync(fd, { bigint: true });
+  return [stat.dev, stat.ino, stat.birthtimeNs].join(':');
+}
+
+function checkIdentity(root, approvedIdentity) {
+  const actual = directoryIdentity(root);
+  if (approvedIdentity !== undefined && actual !== approvedIdentity) {
+    throw new Error('Approved project directory changed. Verify the project path and restart the server.');
+  }
+  return actual;
+}
+
+export function withRepository(path, run, mode = false, approvedIdentity) {
   const slash = openSync('/', dirFlags);
   let root;
   let scratch;
@@ -358,6 +378,7 @@ export function withRepository(path, run, mode = false) {
   }
   try {
     root = openBelow(slash, path.slice(1).split('/'), dirFlags);
+    const rootIdentity = checkIdentity(root, approvedIdentity);
     const device = fstatSync(root).dev;
     const configuredTemp = tmpdir();
     if (!isAbsolute(configuredTemp)) throw new Error('TMPDIR must be an approved absolute temporary directory.');
@@ -379,10 +400,7 @@ export function withRepository(path, run, mode = false) {
     }
     const gitDir = openBelow(root, ['.git'], dirFlags, device);
     try {
-      const identity = [root, gitDir].map(fd => {
-        const stat = fstatSync(fd, { bigint: true });
-        return [stat.dev, stat.ino, stat.birthtimeNs].join(':');
-      }).join('/');
+      const identity = rootIdentity + '/' + directoryIdentity(gitDir);
       const result = run({ path, root, device, scratch, identity, ...indexed });
       if (result instanceof Promise) {
         deferred = true;
@@ -399,13 +417,12 @@ export function withRepository(path, run, mode = false) {
 
 // A non-Git workspace has its own identity and a pinned root. Callers may
 // inspect only explicitly named artifacts and must validate every input path.
-export function withApprovedDirectory(path, run) {
+export function withApprovedDirectory(path, run, approvedIdentity) {
   const slash = openSync('/', dirFlags);
   let root;
   try {
     root = openBelow(slash, path.slice(1).split('/'), dirFlags);
-    const stat = fstatSync(root, { bigint: true });
-    const identity = [stat.dev, stat.ino, stat.birthtimeNs].join(':');
+    const identity = checkIdentity(root, approvedIdentity);
     return run({ path, root, device: fstatSync(root).dev, identity });
   } finally {
     if (root !== undefined) closeSync(root);

@@ -103,7 +103,7 @@ export function freshRecords(repo, state, select = () => true, max = maxRecords,
   return { rows, total: selected.length };
 }
 
-export function memoryCommand(action, { flags, limit, offset }, repo, state) {
+export function memoryCommand(action, { flags, limit, offset }, repo, state, record) {
   const id = flags.id;
   if (action === 'list' || action === 'get') {
     if (action === 'get' && !id) throw new Error('Memory get requires --id.');
@@ -122,7 +122,7 @@ export function memoryCommand(action, { flags, limit, offset }, repo, state) {
     });
   }
   if (!['add', 'update', 'delete'].includes(action)) throw new Error('Unknown memory action.');
-  const next = action === 'delete' ? null : validate(inputRecord(), repo, new Set(repo.paths.map(([path]) => path)));
+  const next = action === 'delete' ? null : validate(record ?? inputRecord(), repo, new Set(repo.paths.map(([path]) => path)));
   return state.locked('memory', () => {
     const entries = records(state);
     const previous = entries.find(record => record.id === id);
