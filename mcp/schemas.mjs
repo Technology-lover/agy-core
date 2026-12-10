@@ -27,16 +27,19 @@ const validLookup = value => !value.file || value.expand !== true && value.depth
 const fileLookupHint = 'A file-scoped query cannot use graph expansion, depth or memory.';
 const graphOptions = { limit, depth, expand: z.boolean().optional() };
 const offset = integer(0, 300).optional();
+const scope = list(path, 4, 1).optional();
 
-export const context = object({ ...lookup, offset: integer(0, MAX_FILE).optional(), memory: z.boolean().optional() })
+export const context = object({ ...lookup, scope, offset: integer(0, MAX_FILE).optional(), memory: z.boolean().optional() })
   .refine(validLookup, fileLookupHint).refine(value => value.file || (value.offset ?? 0) <= 300,
     'Use an offset of at most 300 for repository-wide queries.');
-export const trace = object({ symbol, ...graphOptions, offset });
-export const impact = object({ ...target, ...graphOptions, offset }).refine(oneTarget, requireTarget);
+export const trace = object({ symbol, scope, ...graphOptions, offset });
+export const impact = object({ ...target, scope, ...graphOptions, offset }).refine(oneTarget, requireTarget);
+export const map = object({ scope, focus: list(path, 8, 1).optional(), limit, offset, bytes: integer(2000, 24000).optional() });
 
 const batchOperation = z.discriminatedUnion('op', [
   object({ op: z.literal('overview') }),
   object({ op: z.literal('visual'), file: path.optional(), limit: integer(1, 12).optional() }),
+  object({ op: z.literal('map'), focus: list(path, 8, 1).optional(), limit }),
   object({ op: z.literal('lookup'), ...lookup }).refine(validLookup, fileLookupHint),
   object({ op: z.literal('trace'), symbol, ...graphOptions }),
   object({ op: z.literal('impact'), ...target, ...graphOptions }).refine(oneTarget, requireTarget),
@@ -48,7 +51,7 @@ const batchOperation = z.discriminatedUnion('op', [
   object({ op: z.literal('memory'), query, limit: integer(1, 20).optional() }),
 ]);
 export const batch = object({
-  operations: list(batchOperation, 8, 1), concurrency: integer(1, 4).optional(),
+  operations: list(batchOperation, 8, 1), scope, concurrency: integer(1, 4).optional(),
   bytes: integer(3000, 24000).optional(), timeoutMs: integer(100, 2000).optional(),
 });
 

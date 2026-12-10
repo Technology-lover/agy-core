@@ -29,9 +29,10 @@
 - MCP is useful across clients and audit trails, while native commands work without an MCP server process.
 
 ## Key commands
-- `agy_context` (`query`, optional `file`, `depth`, `expand`, `memory`, `limit`, `offset`) — paginated source search
-- `agy_trace` (`symbol`, optional `depth`, `expand`, `limit`, `offset`) — find definitions, references, and tests for a symbol
-- `agy_impact` (`file` or `symbol`, optional `depth`, `expand`, `limit`, `offset`) — report likely consumers and candidate tests
+- `agy_map` (optional `scope`, `focus`, `limit`, `offset`, `bytes`) — dependency-ranked architectural map
+- `agy_context` (`query`, optional `file`, `scope`, `depth`, `expand`, `memory`, `limit`, `offset`) — paginated source search
+- `agy_trace` (`symbol`, optional `scope`, `depth`, `expand`, `limit`, `offset`) — find definitions, references, and tests for a symbol
+- `agy_impact` (`file` or `symbol`, optional `scope`, `depth`, `expand`, `limit`, `offset`) — report likely consumers and candidate tests
 - `agy_batch` (`operations: [{ op: 'trace', symbol: 'countItems' }]` or `[{ op: 'lookup', query: 'countItems' }]`) — multi-operation batch
 - `agy_memory` (read) / `agy_memory_write` (`confirm: true`, `change: { action: 'add', record }`) — project notes in private state
 - `node scripts/context.mjs --root /path/to/project --query "authentication middleware"` — structured lookup tool
