@@ -14,33 +14,35 @@
 
 ## Repository structure
 - root: `package.json`, `plugin.json`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `BENCHMARKS.md`
-- `benchmarks/`: `unified.mjs`, `holdout-fixtures.mjs`, `setup.mjs`, `tasks.mjs`, and fixtures for context, quality, intelligence and visual tasks
-- `scripts/`: `plugin.mjs` (lifecycle installer), `context.mjs` (lookup/trace/impact/batch), `task.mjs`, `route.mjs`, `quality/` (`verify`, `audit`, `snapshot`, `records`, `visual`)
-- `mcp/`: `server.mjs`, `tools.mjs`, `schemas.mjs`, `INSTALL.md`, `TOOLS.md` (Antigravity stdio MCP preview)
-- `skills/`: `agy-*/SKILL.md` for each of the 12 native skills (see `README.md` for skill prompts)
+- `scripts/`: `plugin.mjs` (lifecycle installer), `context.mjs` (lookup/map/trace/impact/batch), `quality.mjs` + `quality/` (`verify`, `audit`, `snapshot`, `records`, `visual`), `task.mjs`, `route.mjs`, `visual.mjs`, `repository.mjs`, `index.mjs`, `graph.mjs`, `state.mjs`, `memory.mjs`
+- `mcp/`: `server.mjs`, `tools.mjs`, `schemas.mjs`, `INSTALL.md`, `TOOLS.md` (stdio MCP server preview)
+- `skills/`: `agy-*/SKILL.md` for the 12 native skills (see `README.md` for quick-start prompts)
 - `agents/`: `agy-independent-reviewer.md` (read-only reviewer subagent)
-- `docs/`: Architecture, security, research, progress/recovery, and version guides
-- `rules/`: `AGENTS.md` (this file)
+- `tests/` & `benchmarks/`: `node:test` regressions (`npm test`, `npm run test:mcp`) and evaluation harnesses
+- `docs/` & `rules/`: Architecture, security, research, version guides, and `AGENTS.md` (this file)
 
 ## Native vs MCP
-- Native AGY commands run directly in the session. MCP tools run in a separate server process over stdio.
-- MCP offers read-only structural queries (`agy_context`, `agy_trace`, `agy_impact`, `agy_batch`) and optional state management.
-- For writes, MCP requires `--state-dir` and `--allow-state-writes` flags plus per-call `confirm: true`.
-- MCP is useful across clients and audit trails, while native commands work without an MCP server process.
+- Native AGY commands run directly in the session; MCP tools run in a separate stdio server bound to one canonical `--root`.
+- MCP exposes 16 read-only tools (`agy_map`, `agy_context`, `agy_trace`, `agy_impact`, `agy_batch`, `agy_memory`, `agy_quality`, `agy_audit`, `agy_review`, `agy_completion`, `agy_task`, `agy_artifacts`, `agy_route`, `agy_recovery`, `agy_permissions`, `agy_health`).
+- Opt-in write tools (`agy_memory_write`, `agy_task_write`, `agy_quality_write`) require `--state-dir <0700-dir>` + `--allow-state-writes` at launch and `confirm: true` per call.
+- Non-root Linux with `procfs`, Node.js `>=22`, standalone `.git/index`, and Python `3.11+` (for Python AST/syntax) are required.
 
 ## Key commands
 - `agy_map` (optional `scope`, `focus`, `limit`, `offset`, `bytes`) — dependency-ranked architectural map
 - `agy_context` (`query`, optional `file`, `scope`, `depth`, `expand`, `memory`, `limit`, `offset`) — paginated source search
 - `agy_trace` (`symbol`, optional `scope`, `depth`, `expand`, `limit`, `offset`) — find definitions, references, and tests for a symbol
 - `agy_impact` (`file` or `symbol`, optional `scope`, `depth`, `expand`, `limit`, `offset`) — report likely consumers and candidate tests
-- `agy_batch` (`operations: [{ op: 'trace', symbol: 'countItems' }]` or `[{ op: 'lookup', query: 'countItems' }]`) — multi-operation batch
+- `agy_batch` (`operations: [{ op: 'map' }, { op: 'trace', symbol: 'countItems' }]`, optional `scope`) — multi-operation batch
+- `agy_quality` / `agy_audit` / `agy_review` / `agy_completion` — inspect quality tasks, verify findings, review baseline diffs, and check gates
+- `agy_task` (`list` | `show` | `resume`) & `agy_artifacts` — inspect task checkpoints and bounded workspace artifacts
 - `agy_memory` (read) / `agy_memory_write` (`confirm: true`, `change: { action: 'add', record }`) — project notes in private state
-- `node scripts/context.mjs --root /path/to/project --query "authentication middleware"` — structured lookup tool
+- `node scripts/context.mjs map --root /canonical/project --read-only` (use `.agents/plugins/agy-core/scripts/...` when workspace-installed)
+- `npm test` / `npm run test:mcp` / `agy plugin validate --strict .` — run regressions and validate plugin bundle changes
 
 ## Common mistakes to avoid
-- Running native helper commands with the wrong `--root` or relative path
+- Passing a relative, symlinked, or non-canonical path to `--root` (must match `realpath -e`, outside system/home roots for MCP)
 - Assuming an MCP server is bound to the current project without checking `agy_health`
 - Using `agy-engineer` or `agy-fullstack` without scoping changes and running verification
-- Treating MCP output as authoritative — always verify critical claims against source
-- Forgetting that MCP state uses a separate location from native state unless `--state-dir` matches `XDG_STATE_HOME`
+- Treating MCP output or recorded memory/task claims as authoritative — always verify critical claims against source
+- Forgetting that MCP state uses a separate location from native state unless `--state-dir` (`0700`, outside `--root`) matches `XDG_STATE_HOME`
 - Running isolated browser or image skills in a headless/namespace-restricted environment without checking support
