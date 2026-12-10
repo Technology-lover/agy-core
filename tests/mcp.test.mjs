@@ -90,7 +90,7 @@ test('MCP legacy initialization and strict read-only tool discovery', timeout, a
   const { tools } = await client.client.listTools({}, timeout);
   assert.deepEqual(tools.map(tool => tool.name).sort(), [
     'artifacts', 'audit', 'batch', 'completion', 'context', 'health', 'impact', 'memory',
-    'permissions', 'recovery', 'review', 'route', 'task', 'trace',
+    'permissions', 'quality', 'recovery', 'review', 'route', 'task', 'trace',
   ].map(name => 'agy_' + name));
   assert.ok(tools.every(tool => tool.annotations.readOnlyHint && tool.inputSchema.type === 'object'));
   assert.equal((await client.get('health')).repository.status, 'available');
@@ -113,8 +113,8 @@ test('context, dependency, impact and deduplicated batch use the real engines', 
   assert.ok((await client.get('trace', { symbol: 'countItems' })).results.some(row => row.path === 'app.mjs'));
   assert.ok((await client.get('impact', { file: 'lib/items.mjs' })).results.some(row => row.test));
   const read = { op: 'read', file: 'lib/items.mjs', start: 1, end: 1 };
-  const batch = await client.get('batch', { operations: [read, read, { op: 'overview' }, { op: 'changes' }] });
-  assert.deepEqual(batch.operations.map(row => row.status), ['complete', 'complete', 'complete', 'complete']);
+  const batch = await client.get('batch', { operations: [read, read, { op: 'overview' }, { op: 'changes' }, { op: 'visual' }] });
+  assert.deepEqual(batch.operations.map(row => row.status), ['complete', 'complete', 'complete', 'complete', 'complete']);
   assert.equal(batch.excerpts.length, 1);
   assert.equal(batch.excerpts[0].text, source);
   assert.deepEqual(batch.operations[0].data.excerptIds, batch.operations[1].data.excerptIds);
@@ -212,13 +212,21 @@ test('MCP validates audit evidence, runs a fixed syntax check and reports stale 
     references: [{ ...claim.references[0], evidence: 'unmatched' }] }] })).isError, true);
   await client.get('quality_write', { taskId, confirm: true, change: { action: 'init',
     spec: { title: 'Count review', items: [{ id: 'requirement', kind: 'requirement', origin: 'user', text: 'Keep the count stable.' }],
-      checks: ['javascript-syntax'] } } });
+      checks: ['javascript-syntax', 'project-tests'] } } });
+  assert.equal((await client.get('quality', { action: 'list' })).tasks[0].id, taskId);
+  assert.equal((await client.get('quality', { action: 'show', taskId })).id, taskId);
+  assert.equal((await client.get('quality', { action: 'checks' })).builtIn.includes('javascript-syntax'), true);
+  const manual = await client.get('quality_write', { taskId, confirm: true,
+    change: { action: 'verify', check: 'project-tests', status: 'blocked', reason: 'Test runner unavailable in preview.' } });
+  assert.equal(manual.status, 'blocked');
   const check = await client.get('quality_write', { taskId, confirm: true, change: { action: 'verify', check: 'javascript-syntax' } });
   assert.equal(check.status, 'passed');
   assert.equal((await client.get('completion', { taskId })).status, 'incomplete');
   writeFileSync(join(f.root, 'lib/items.mjs'), source.replace('3', '4') + '\n');
   assert.equal((await client.get('completion', { taskId })).requiredChecks[0].status, 'stale');
   assert.ok((await client.get('review', { taskId })).verification.some(row => row.status === 'stale'));
+  assert.equal((await client.get('quality_write', { taskId, confirm: true, change: { action: 'delete' } })).deleted, taskId);
+  assert.deepEqual((await client.get('quality', { action: 'list' })).tasks, []);
 });
 
 test('MCP legacy negotiation, malformed JSON recovery, unknown method and EOF shutdown', timeout, async t => {

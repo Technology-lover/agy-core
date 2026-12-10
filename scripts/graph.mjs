@@ -12,12 +12,12 @@ function resolveImport(path, kind, spec, files) {
     }
     return null;
   }
-  if (!(spec.startsWith('./') || spec.startsWith('../'))) return null;
+  if (!(spec === '.' || spec === '..' || spec.startsWith('./') || spec.startsWith('../'))) return null;
   const base = posix.join(posix.dirname(path), spec);
   if (files.has(base)) return [base, 'confirmed-static-path'];
   const suffixes = ['.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.mts', '.cts'];
   const transpiled = /\.(?:js|mjs|cjs)$/.test(base) ? base.slice(0, -posix.extname(base).length) : base;
-  for (const candidate of [...suffixes.map(ext => transpiled + ext),
+  for (const candidate of [...(spec === '.' || spec === '..' ? [] : suffixes.map(ext => transpiled + ext)),
     ...suffixes.map(ext => posix.join(base, 'index' + ext))]) {
     if (files.has(candidate)) return [candidate, 'heuristic'];
   }

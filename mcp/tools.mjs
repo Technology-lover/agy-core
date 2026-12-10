@@ -83,8 +83,9 @@ export function createServer({ root, identity, allowWrites }) {
   function retrieve(operation, input) {
     const args = [operation];
     for (const [key, value] of Object.entries(input)) {
+      if (value === undefined || value === false) continue;
       if (value === true) args.push('--' + key);
-      else if (value !== false) args.push('--' + key, String(value));
+      else args.push('--' + key, String(value));
     }
     const options = parseArgs(args, root);
     return repo(repository => {
@@ -135,6 +136,8 @@ export function createServer({ root, identity, allowWrites }) {
     schema.recovery, recovery);
   tool('audit', 'Validate supplied findings against current source lines and evidence requirements.',
     schema.audit, ({ taskId, findings }) => quality('audit', taskId, { findings }));
+  tool('quality', 'List or inspect local quality tasks, or check built-in and optional verification tool availability.',
+    schema.qualityInspect, ({ action, taskId }) => action === 'checks' ? quality('checks') : quality(action, taskId));
   tool('review', 'Compare a saved quality baseline with current files, scope and verification evidence.',
     schema.qualityRead, ({ taskId }) => quality('review', taskId));
   tool('completion', 'Evaluate the recorded quality task for incomplete requirements, stale checks and unresolved findings.',
@@ -165,7 +168,8 @@ export function createServer({ root, identity, allowWrites }) {
   tool('task_write', 'With operator approval, start, update or delete a local checkpoint. Updates and deletes require the current revision.',
     schema.taskWrite, ({ taskId, change: { action, ...request } }) => task(action, taskId,
       action === 'delete' ? { ...request, confirm: true } : request), true, true);
-  tool('quality_write', 'With operator approval, save a quality baseline, findings or review attestation, or run and record fixed syntax checks.',
-    schema.qualityWrite, ({ taskId, change: { action, spec, ...request } }) => quality(action, taskId, spec ?? request), true, true);
+  tool('quality_write', 'With operator approval, save or delete a quality baseline, save findings or review attestation, or record/run verification checks.',
+    schema.qualityWrite, ({ taskId, change: { action, spec, ...request } }) =>
+      quality(action, taskId, action === 'delete' ? { confirm: true } : (spec ?? request)), true, true);
   return server;
 }

@@ -478,3 +478,13 @@ process.on('exit', () => fs.writeFileSync(2, 'parses=' + parses));
     assert.deepEqual(readdirSync(f.directory()), []);
   }
 });
+
+test('trace resolves directory barrel imports written as dot or double-dot', t => {
+  const f = setup(t, {
+    'lib/index.mjs': 'export function helper() { return 1; }\n',
+    'lib/consumer.mjs': "import { helper } from '.';\nexport const value = helper();\n",
+    'lib/nested/deep.mjs': "import { helper } from '..';\nexport const nested = helper();\n",
+  });
+  const report = f.json(['trace', '--symbol', 'helper', '--read-only']);
+  assert.deepEqual(report.results.map(row => row.path).sort(), ['lib/consumer.mjs', 'lib/index.mjs', 'lib/nested/deep.mjs']);
+});

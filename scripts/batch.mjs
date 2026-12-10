@@ -67,6 +67,7 @@ function validate(input, path) {
   const { op, ...values } = input;
   for (const [key, value] of Object.entries(values)) {
     if (!fields[op].includes(key)) throw new Error('Unsupported operation field.');
+    if (value === undefined) continue;
     if (['file', 'symbol', 'query'].includes(key) &&
         (typeof value !== 'string' || !value.trim() || value.length > 320 || /[\x00-\x1f\x7f]/.test(value))) {
       throw new Error('Invalid text argument.');
@@ -95,7 +96,7 @@ function validate(input, path) {
   const command = op === 'tests' ? values.file ? 'impact' : 'trace' : op;
   const args = [command];
   for (const [key, value] of Object.entries(values)) {
-    if (key === 'limit' && op === 'tests') continue;
+    if (value === undefined || key === 'limit' && op === 'tests') continue;
     if (key === 'expand') {
       if (value) args.push('--expand');
     } else args.push('--' + key, String(value));

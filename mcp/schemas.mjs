@@ -36,6 +36,7 @@ export const impact = object({ ...target, ...graphOptions, offset }).refine(oneT
 
 const batchOperation = z.discriminatedUnion('op', [
   object({ op: z.literal('overview') }),
+  object({ op: z.literal('visual'), file: path.optional(), limit: integer(1, 12).optional() }),
   object({ op: z.literal('lookup'), ...lookup }).refine(validLookup, fileLookupHint),
   object({ op: z.literal('trace'), symbol, ...graphOptions }),
   object({ op: z.literal('impact'), ...target, ...graphOptions }).refine(oneTarget, requireTarget),
@@ -100,6 +101,8 @@ const finding = object({
 const findings = list(finding, 16);
 export const audit = object({ taskId: taskId.optional(), findings });
 export const qualityRead = object({ taskId });
+export const qualityInspect = object({ action: oneOf('list', 'show', 'checks'), taskId: taskId.optional() })
+  .refine(value => (value.action === 'show') === (value.taskId !== undefined), 'Use a task ID only for show.');
 const check = oneOf('javascript-syntax', 'python-syntax', 'project-tests', 'project-lint', 'dependencies', 'visual-browser');
 const checks = list(check, 6).optional();
 const specification = object({
@@ -118,7 +121,11 @@ export const qualityWrite = object({ taskId, confirm, change: z.discriminatedUni
   object({ action: z.literal('save-findings'), findings }),
   object({ action: z.literal('record-review'), kind: oneOf('independent', 'self'),
     result: oneOf('clear', 'issues', 'unverified'), provenance: note(200), summary: note(600) }),
-  object({ action: z.literal('verify'), check: oneOf('javascript-syntax', 'python-syntax') }),
+  object({ action: z.literal('verify'), check, status: oneOf('unverified', 'blocked', 'not-applicable').optional(),
+    reason: note(600).optional() }).refine(value => value.status === undefined ?
+    ['javascript-syntax', 'python-syntax'].includes(value.check) && value.reason === undefined :
+    value.reason !== undefined, 'Manual verify dispositions require status and reason; automated checks support syntax only.'),
+  object({ action: z.literal('delete') }),
 ]) });
 
 export const taskRead = object({ action: oneOf('list', 'show', 'resume'), taskId: taskId.optional() })
